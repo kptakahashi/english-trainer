@@ -42,4 +42,5 @@ npm run lint && .venv/Scripts/python -m ruff check . && .venv/Scripts/python -m 
 - 提案・plan は、項目ごとに「何を/なぜ/リスク・トレードオフ」を書き、推す案を 1 つ示す
 - 作業を始める前に、main で `git pull` して最新から始める。別の PC やセッションの変更を先に取り込み、古い main からブランチを切らない(取り込まずに進めると、マージで他の変更を戻してしまう)
 - main は PR でだけ変える。小さな直しも PR(issue と plan は要らない)。GitHub のルールで PR と CI の check が必須になっている
+- マージの直前に、ブランチを切ったあと main が進んでいたら、main をブランチに merge して push し、CI が緑になってからマージする(rebase しない)。別々には通った PR 同士の組み合わせを、試さないまま main に入れないため
 - 決定や plan に無いことはやらず、plan の「メモ」に書いて止まる
