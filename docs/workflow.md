@@ -33,7 +33,7 @@ prompt は捨てない。`plans/` の文書は、そのまま Claude への指�
           decisions/(判断) ── 「決済通知だけでなくカレンダーの会食予定も食事の証拠にする」
 ```
 
-小さい修正(誤字、1 行の直し)は issue も plan も要らない。PR は要る(main への直 push は `.githooks/pre-push` が止める。private + Free では GitHub の保護が使えないため)。
+小さい修正(誤字、1 行の直し)は issue も plan も要らない。PR は要る(main への直 push は GitHub 側の main の保護が止める。手元でも `.githooks/pre-push` と `.claude/settings.json` の deny が二重に止める)。
 issue が要るのは「使っていて困った」「数字が悪い」「方針を変えるか迷う」のどれかに当たるとき。
 
 ## 書き方の約束
