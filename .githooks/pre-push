@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# main は PR でだけ変える。GitHub 側の main の保護が本命で、これは手元の二重の備え(hub#0002)。
+# 有効化は 1 回だけ:  git config core.hooksPath .githooks
+# 止めるもの: main への push(削除も含む)と、どのブランチへの強制 push(履歴の書き換え)も
+set -euo pipefail
+
+zero=0000000000000000000000000000000000000000
+
+# git は push する ref ごとに 1 行渡す: <local ref> <local sha> <remote ref> <remote sha>
+while read -r _local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "pre-push: main は PR でだけ変えます。ブランチを push して PR を作ってください: gh pr create" >&2
+    exit 1
+  fi
+  # 新しいブランチ(remote が無い)とブランチの削除は、書き換えではない
+  if [ "$remote_sha" = "$zero" ] || [ "$local_sha" = "$zero" ]; then
+    continue
+  fi
+  # 相手の先端が手元の先端の祖先でなければ、履歴を書き換える強制 push。相手の commit を知らないときも止める
+  if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+    echo "pre-push: $remote_ref への強制 push(履歴の書き換え)は止めています。rebase せず、main を merge してから push してください" >&2
+    exit 1
+  fi
+done

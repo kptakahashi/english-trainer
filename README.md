@@ -20,6 +20,8 @@
 | [pwa/](pwa/) | Pages に出すもの。`index.html` は Actions が `app/index.html` から作る(git に入れない)。`sw.js`・manifest・アイコンは手で持つ |
 | [DEPLOY.md](DEPLOY.md) | 公開の仕組み、スマホへのインストール、更新の手順 |
 | [CLAUDE.md](CLAUDE.md) | 開発のルールと、完了前に通す検査 |
+| [.claude/settings.json](.claude/settings.json) | Claude の権限と hook。編集直後の整形、commit 前の検査、`.env`・`logs/` を読ませない、main と強制 push を止める |
+| [.githooks/](.githooks/) | 手元の hook。`pre-commit`(秘密・`logs/`・検査)、`pre-push`(main への push と強制 push を止める)。有効化は `git config core.hooksPath .githooks` |
 | `tools/` | `build_pwa.py`（PWA生成）、`make_icons.py`（アイコン生成） |
 
 ---
