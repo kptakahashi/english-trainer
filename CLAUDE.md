@@ -8,7 +8,7 @@
 npm run lint && .venv/Scripts/python -m ruff check . && .venv/Scripts/python -m ruff format --check . && .venv/Scripts/python -m pyright && .venv/Scripts/python -m pytest
 ```
 
-**IMPORTANT**: コードを変えたら、完了と言う前に必ず上を全部通す。同じ列が `git commit` 前の hook(`.githooks/pre-commit`)と CI でも走る
+**IMPORTANT**: コードを変えたら、完了と言う前に必ず上を全部通す。同じ列が `git commit` 前の hook(`.githooks/pre-commit`、Claude からの commit では `.claude/settings.json` の hook も)と CI でも走る
 
 - 初回だけ: `npm ci && py -3.14 -m venv .venv && .venv/Scripts/python -m pip install -r requirements-dev.txt && git config core.hooksPath .githooks`
 - 画面を手元で見る: `python tools/build_pwa.py` のあと `.claude/launch.json` の `pwa`
@@ -18,6 +18,9 @@ npm run lint && .venv/Scripts/python -m ruff check . && .venv/Scripts/python -m 
 - JS: `eslint.config.mjs`。いちばんの狙いは XSS。データから作る HTML は必ず `esc()` を通す。例外は 1 行ずつ `// eslint-disable-next-line 規則 -- 理由`(理由が無い・要らない例外も止まる)
 - Python: `pyproject.toml`(ruff, pyright strict)と `tests/test_size_limits.py`(ファイル 400 行)・`tests/test_lint_hygiene.py`(noqa の理由、assert の無いテスト)
 - 公開してはいけないもの: `.githooks/pre-commit` が `logs/`(学習の記録)・`.env`・秘密らしき文字列を止める
+- Claude の編集: `.claude/settings.json` の hook が、Python と JS を書いた直後に ruff / `eslint --fix` で整形し、`git commit` の前に「コマンド」の列を全部走らせて、通らなければ commit させない。人が回し忘れても同じ検査が同じ順で走るように
+- main を守る手元の止め: `.githooks/pre-push` と `.claude/settings.json` の deny が、main への push・強制 push・`--no-verify` を止める。GitHub 側の main の保護が本命で、これは別の PC やセッションの取り違えに備えた二重の止め(hub#0002)
+- Claude に触らせないもの: settings の deny で `.env` と `logs/` を読み書きさせない。学習の記録と秘密は、読まなければ漏らさない
 - 上限はラチェット。緩めるときは理由を書いた単独の PR で
 - 新しい関数には必ずテスト。判定や組み立ては純粋な関数に分ける
 
